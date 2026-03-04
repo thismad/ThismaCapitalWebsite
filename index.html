@@ -1,0 +1,588 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Thisma Capital</title>
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@400;700&display=block" rel="stylesheet">
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    body {
+      width: 100vw;
+      height: 100vh;
+      font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Helvetica Neue', sans-serif;
+      overflow: hidden;
+      background: #0a0a0a;
+    }
+
+    #bg-video {
+      position: fixed;
+      inset: 0;
+      width: 100vw;
+      height: 100vh;
+      object-fit: cover;
+      z-index: 0;
+      filter: brightness(0.9);
+    }
+
+    /* ═══ Dock component ═══ */
+    .dock-wrapper {
+      position: fixed;
+      bottom: 10px;
+      left: 50%;
+      transform: translateX(-50%);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      z-index: 100;
+    }
+
+    .dock-annotations {
+      display: flex;
+      align-items: flex-end;
+      margin-bottom: 4px;
+      transition: opacity 0.25s ease;
+    }
+
+    .dock-annotations.faded {
+      opacity: 0;
+    }
+
+    .dock-anno {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      font-family: 'Caveat', cursive;
+      font-weight: 700;
+      font-size: 28px;
+      color: #fff;
+      white-space: nowrap;
+    }
+
+    .dock-anno-spacer {
+      width: 25px;
+      flex-shrink: 0;
+    }
+
+    .dock-bar {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 16px;
+      border-radius: 22px;
+      position: relative;
+    }
+
+    .dock-bar::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      border-radius: 22px;
+      background: rgba(180,180,180,0.25);
+      border: 0.5px solid rgba(255,255,255,0.3);
+      box-shadow: 0 2px 24px rgba(0,0,0,0.18), inset 0 0.5px 0 rgba(255,255,255,0.35);
+      z-index: -1;
+    }
+
+    .dock-group {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .dock-item {
+      width: 54px;
+      height: 54px;
+      border-radius: 13px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #fff;
+      transition: transform 0.2s ease;
+      cursor: default;
+      position: relative;
+      text-decoration: none;
+    }
+
+    .dock-item:hover {
+      transform: scale(1.3) translateY(-10px);
+    }
+
+    .dock-item img {
+      width: 100%;
+      height: 100%;
+      border-radius: 13px;
+      object-fit: cover;
+    }
+
+    .dock-sep {
+      width: 1px;
+      height: 42px;
+      background: rgba(0,0,0,0.35);
+      margin: 0 6px;
+      flex-shrink: 0;
+    }
+
+    .hover-desc {
+      position: fixed;
+      font-family: 'Caveat', cursive;
+      color: #fff;
+      width: 320px;
+      line-height: 1.2;
+      opacity: 0;
+      transition: opacity 0.25s ease;
+      pointer-events: none;
+      z-index: 9999;
+    }
+
+    .hover-desc.visible { opacity: 1; }
+
+    .hover-desc-title {
+      font-weight: 700;
+      font-size: 44px;
+      margin-bottom: 4px;
+    }
+
+    .hover-desc-text {
+      font-weight: 400;
+      font-size: 26px;
+      opacity: 0.85;
+    }
+
+    #desc-prompthq {
+      bottom: 280px;
+      left: 20%;
+      transform: rotate(-3deg);
+    }
+
+    #desc-bluevisa {
+      bottom: 320px;
+      left: 50%;
+      transform: translateX(-50%) rotate(1.5deg);
+      text-align: center;
+    }
+
+    #desc-st {
+      bottom: 270px;
+      right: 20%;
+      transform: rotate(2deg);
+      text-align: right;
+      width: 480px;
+    }
+
+    #desc-bitget {
+      top: 20%;
+      right: 18%;
+      transform: rotate(1deg);
+    }
+
+    #desc-hl {
+      top: 32%;
+      right: 15%;
+      transform: rotate(-1.5deg);
+    }
+
+    /* ═══ Mobile ═══ */
+    @media (max-width: 768px) {
+      html, body { overflow: hidden !important; height: 100dvh; max-height: 100dvh; position: fixed; width: 100%; }
+      #bg-video { height: 100dvh; filter: brightness(0.7) blur(12px); transform: scale(1.1); }
+      #arrows-svg, .hover-desc { display: none; }
+      .dock-wrapper { bottom: 16px; }
+      .dock-annotations { display: none; }
+      .dock-bar { padding: 5px 10px; gap: 5px; border-radius: 18px; }
+      .dock-item { width: 42px; height: 42px; border-radius: 10px; }
+      .dock-item:hover { transform: none; }
+      .dock-sep { height: 32px; margin: 0 4px; }
+      .dock-group { gap: 5px !important; }
+
+      .mobile-projects {
+        position: fixed;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 75px;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        gap: 28px;
+        padding: 40px 32px;
+        z-index: 50;
+      }
+
+      .mobile-project {
+        display: flex;
+        align-items: center;
+        gap: 16px;
+        text-decoration: none;
+      }
+
+      .mobile-project-icon {
+        width: 52px;
+        height: 52px;
+        border-radius: 14px;
+        flex-shrink: 0;
+        overflow: hidden;
+        box-shadow: 0 4px 16px rgba(0,0,0,0.3);
+        opacity: 0;
+        transform: translateY(-30px) scale(0.5);
+        animation: iconLand 0.5s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+      }
+
+      @keyframes iconLand {
+        to { opacity: 1; transform: translateY(0) scale(1); }
+      }
+
+      .mobile-project .hover-desc {
+        position: static;
+        opacity: 1 !important;
+        width: auto;
+        transform: none !important;
+        text-align: left;
+        display: block;
+        clip-path: inset(0 100% 0 0);
+        animation: textReveal 0.8s ease forwards;
+      }
+
+      @keyframes textReveal {
+        to { clip-path: inset(0 0% 0 0); }
+      }
+
+      .mobile-project:nth-child(2) .mobile-project-icon { animation-delay: 0.1s; }
+      .mobile-project:nth-child(2) .hover-desc { animation-delay: 0.4s; }
+      .mobile-project:nth-child(3) .mobile-project-icon { animation-delay: 0.25s; }
+      .mobile-project:nth-child(3) .hover-desc { animation-delay: 0.55s; }
+      .mobile-project:nth-child(4) .mobile-project-icon { animation-delay: 0.4s; }
+      .mobile-project:nth-child(4) .hover-desc { animation-delay: 0.7s; }
+      .mobile-project:nth-child(6) .mobile-project-icon { animation-delay: 0.55s; }
+      .mobile-project:nth-child(6) .hover-desc { animation-delay: 0.85s; }
+      .mobile-project:nth-child(7) .mobile-project-icon { animation-delay: 0.7s; }
+      .mobile-project:nth-child(7) .hover-desc { animation-delay: 1.0s; }
+
+      .mobile-project-icon img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+      }
+
+      .mobile-project .hover-desc-title { font-size: 30px; }
+      .mobile-project .hover-desc-text { font-size: 19px; }
+
+      .mobile-section-title {
+        font-family: 'Caveat', cursive;
+        font-weight: 700;
+        font-size: 36px;
+        color: #fff;
+        opacity: 0.7;
+        margin-bottom: -10px;
+      }
+    }
+
+    /* Hide mobile-only elements on desktop */
+    .mobile-projects { display: none; }
+    @media (max-width: 768px) {
+      .mobile-projects { display: flex; }
+    }
+  </style>
+</head>
+<body>
+
+  <video id="bg-video" autoplay loop muted playsinline poster="thisma_apple.jpg">
+    <source src="bg_video.mp4" type="video/mp4">
+  </video>
+
+  <!-- Dock -->
+  <div class="dock-wrapper">
+
+    <div class="dock-annotations">
+      <div class="dock-anno" style="width: 178px; transform: rotate(-2.5deg) translateX(-10px);">
+        <span>Projets</span>
+        <svg width="35" height="40" viewBox="0 0 35 40"><path d="M17 2 C21 12, 13 22, 17 36" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round"/><path d="M17 36 L12 29" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round"/><path d="M17 36 L22 29" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round"/></svg>
+      </div>
+      <div class="dock-anno-spacer"></div>
+      <div class="dock-anno" style="width: 116px; transform: rotate(3deg) translateX(4px);">
+        <span>Finance</span>
+        <svg width="35" height="30" viewBox="0 0 35 30"><path d="M17 2 C22 8, 12 16, 17 26" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round"/><path d="M17 26 L12 20" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round"/><path d="M17 26 L22 20" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round"/></svg>
+      </div>
+      <div class="dock-anno-spacer"></div>
+      <div class="dock-anno" style="width: 54px; transform: rotate(-3deg) translateX(30px);">
+        <span>Socials</span>
+        <svg width="50" height="50" viewBox="0 0 50 50"><path d="M25 2 C28 12, 20 24, 12 44" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round"/><path d="M12 44 L10 34" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round"/><path d="M12 44 L20 38" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round"/></svg>
+      </div>
+    </div>
+
+    <div class="dock-bar">
+      <!-- Projets -->
+      <div class="dock-group">
+        <a href="https://prompthq.fr" target="_blank" class="dock-item" data-desc="desc-prompthq">
+          <img src="icon-prompthq.png" alt="PromptHQ">
+        </a>
+      </div>
+      <div class="dock-group">
+        <a href="https://bluevisa.com" target="_blank" class="dock-item" data-desc="desc-bluevisa">
+          <img src="icon-bluevisa.jpg" alt="BlueVisa">
+        </a>
+      </div>
+      <div class="dock-group">
+        <a href="https://sophisticated-traders.com" target="_blank" class="dock-item" data-desc="desc-st">
+          <img src="icon-st.png" alt="Sophisticated Traders">
+        </a>
+      </div>
+
+      <div class="dock-sep"></div>
+
+      <!-- Finance -->
+      <div class="dock-group" style="gap: 14px;">
+        <a href="https://bonus.bitgetapp.com/thisma" target="_blank" class="dock-item" data-desc="desc-bitget">
+          <img src="icon-bitget.webp" alt="Bitget">
+        </a>
+        <a href="https://app.hyperliquid.xyz/join/THISMA" target="_blank" class="dock-item" data-desc="desc-hl">
+          <img src="icon-hl.jpg" alt="Hyperliquid">
+        </a>
+      </div>
+
+      <div class="dock-sep"></div>
+
+      <!-- Socials -->
+      <div class="dock-group">
+        <a href="https://x.com/thismacapital" target="_blank" class="dock-item" style="background: #000;">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="#fff">
+            <path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/>
+          </svg>
+        </a>
+      </div>
+    </div>
+  </div>
+
+  <!-- Mobile: projects always visible -->
+  <div class="mobile-projects">
+    <div class="mobile-section-title">Projets</div>
+    <a href="https://prompthq.fr" target="_blank" class="mobile-project">
+      <div class="mobile-project-icon"><img src="icon-prompthq.png" alt="PromptHQ"></div>
+      <div class="hover-desc" id="mob-prompthq">
+        <div class="hover-desc-title">PromptHQ</div>
+        <div class="hover-desc-text">Communauté autour des workflows IA et du vibecoding, pour néophytes et experts</div>
+      </div>
+    </a>
+    <a href="https://bluevisa.com" target="_blank" class="mobile-project">
+      <div class="mobile-project-icon"><img src="icon-bluevisa.jpg" alt="BlueVisa"></div>
+      <div class="hover-desc" id="mob-bluevisa">
+        <div class="hover-desc-title">BlueVisa</div>
+        <div class="hover-desc-text">Service d'expatriation clef en main à l'île Maurice</div>
+      </div>
+    </a>
+    <a href="https://sophisticated-traders.com" target="_blank" class="mobile-project">
+      <div class="mobile-project-icon"><img src="icon-st.png" alt="Sophisticated Traders"></div>
+      <div class="hover-desc" id="mob-st">
+        <div class="hover-desc-title">Sophisticated Traders</div>
+        <div class="hover-desc-text">Communauté trading tradfi/crypto avancée pour devenir un trader performant</div>
+      </div>
+    </a>
+    <div class="mobile-section-title">Investissement</div>
+    <a href="https://bonus.bitgetapp.com/thisma" target="_blank" class="mobile-project">
+      <div class="mobile-project-icon"><img src="icon-bitget.webp" alt="Bitget"></div>
+      <div class="hover-desc" id="mob-bitget">
+        <div class="hover-desc-title">Bitget</div>
+        <div class="hover-desc-text">Exchange crypto avec copy trading et bonus exclusifs</div>
+      </div>
+    </a>
+    <a href="https://app.hyperliquid.xyz/join/THISMA" target="_blank" class="mobile-project">
+      <div class="mobile-project-icon"><img src="icon-hl.jpg" alt="Hyperliquid"></div>
+      <div class="hover-desc" id="mob-hl">
+        <div class="hover-desc-title">Hyperliquid</div>
+        <div class="hover-desc-text">DEX perpétuels on-chain ultra rapide</div>
+      </div>
+    </a>
+  </div>
+
+  <!-- Hover descriptions — direct children of body, above everything -->
+  <div class="hover-desc" id="desc-prompthq">
+    <div class="hover-desc-title">PromptHQ</div>
+    <div class="hover-desc-text">Communauté autour des workflows IA et du vibecoding, pour néophytes et experts</div>
+  </div>
+  <div class="hover-desc" id="desc-bluevisa">
+    <div class="hover-desc-title">BlueVisa</div>
+    <div class="hover-desc-text">Service d'expatriation clef en main à l'île Maurice</div>
+  </div>
+  <div class="hover-desc" id="desc-st">
+    <div class="hover-desc-title">Sophisticated Traders</div>
+    <div class="hover-desc-text">Communauté trading tradfi/crypto avancée pour devenir un trader performant</div>
+  </div>
+  <div class="hover-desc" id="desc-bitget">
+    <div class="hover-desc-title">Bitget</div>
+    <div class="hover-desc-text">Exchange crypto avec copy trading et bonus exclusifs</div>
+  </div>
+  <div class="hover-desc" id="desc-hl">
+    <div class="hover-desc-title">Hyperliquid</div>
+    <div class="hover-desc-text">DEX perpétuels on-chain ultra rapide</div>
+  </div>
+  <svg id="arrows-svg" style="position:fixed;inset:0;width:100vw;height:100vh;pointer-events:none;z-index:9998;"></svg>
+
+  <script>
+    const arrowsSvg = document.getElementById('arrows-svg');
+    const arrows = {};
+
+    function createArrow(id) {
+      const g = document.createElementNS('http://www.w3.org/2000/svg', 'g');
+      g.style.opacity = '0';
+      g.style.transition = 'opacity 0.25s ease';
+
+      const line = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+      line.setAttribute('fill', 'none');
+      line.setAttribute('stroke', '#fff');
+      line.setAttribute('stroke-width', '2.5');
+      line.setAttribute('stroke-linecap', 'round');
+      line.style.transition = 'stroke-dashoffset 0.6s ease 0.15s';
+
+      const tip1 = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+      const tip2 = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+      [tip1, tip2].forEach(t => {
+        t.setAttribute('fill', 'none');
+        t.setAttribute('stroke', '#fff');
+        t.setAttribute('stroke-width', '2.5');
+        t.setAttribute('stroke-linecap', 'round');
+        t.style.strokeDasharray = '20';
+        t.style.strokeDashoffset = '20';
+        t.style.transition = 'stroke-dashoffset 0.15s ease 0.55s';
+      });
+
+      g.appendChild(line);
+      g.appendChild(tip1);
+      g.appendChild(tip2);
+      arrowsSvg.appendChild(g);
+      arrows[id] = { g, line, tip1, tip2 };
+      return arrows[id];
+    }
+
+    function updateArrow(id, desc, icon) {
+      const arrow = arrows[id] || createArrow(id);
+      const descRect = desc.getBoundingClientRect();
+      const iconRect = icon.getBoundingClientRect();
+
+      const sx = descRect.left + descRect.width * 0.5;
+      const sy = descRect.bottom + 10;
+
+      const margin = 20;
+      const iLeft = iconRect.left - margin;
+      const iRight = iconRect.right + margin;
+      const iTop = iconRect.top - margin;
+      const iBottom = iconRect.bottom + margin;
+      const icx = (iLeft + iRight) / 2;
+      const icy = (iTop + iBottom) / 2;
+      const halfW = (iRight - iLeft) / 2;
+      const halfH = (iBottom - iTop) / 2;
+
+      const dirX = sx - icx;
+      const dirY = sy - icy;
+
+      let scale;
+      if (Math.abs(dirX) * halfH > Math.abs(dirY) * halfW) {
+        scale = halfW / Math.abs(dirX);
+      } else {
+        scale = halfH / Math.abs(dirY);
+      }
+      const ex = icx + dirX * scale;
+      const ey = icy + dirY * scale;
+
+      const dx = ex - sx;
+      const dy = ey - sy;
+      const cx1 = sx + dx * 0.2;
+      const cy1 = sy + dy * 0.5;
+      const cx2 = sx + dx * 0.7;
+      const cy2 = sy + dy * 0.8;
+
+      arrow.line.setAttribute('d', `M${sx} ${sy} C${cx1} ${cy1}, ${cx2} ${cy2}, ${ex} ${ey}`);
+
+      // Set dasharray to actual path length
+      const len = arrow.line.getTotalLength();
+      arrow.line.style.strokeDasharray = len;
+      arrow.line.style.strokeDashoffset = len;
+      arrow._len = len;
+
+      const angle = Math.atan2(ey - cy2, ex - cx2);
+      const tipLen = 16;
+      const a1 = angle + 0.5;
+      const a2 = angle - 0.5;
+      arrow.tip1.setAttribute('d', `M${ex} ${ey} L${ex - tipLen * Math.cos(a1)} ${ey - tipLen * Math.sin(a1)}`);
+      arrow.tip2.setAttribute('d', `M${ex} ${ey} L${ex - tipLen * Math.cos(a2)} ${ey - tipLen * Math.sin(a2)}`);
+    }
+
+    function showArrow(id) {
+      const a = arrows[id];
+      if (!a) return;
+      a.g.style.opacity = '1';
+      a.line.style.strokeDashoffset = '0';
+      a.tip1.style.strokeDashoffset = '0';
+      a.tip2.style.strokeDashoffset = '0';
+    }
+
+    function hideArrow(id, instant) {
+      const a = arrows[id];
+      if (!a) return;
+      if (instant) {
+        // Kill all transitions for instant reset
+        [a.g, a.line, a.tip1, a.tip2].forEach(el => el.style.transition = 'none');
+        a.g.style.opacity = '0';
+        a.line.style.strokeDashoffset = a._len || 1000;
+        a.tip1.style.strokeDashoffset = '20';
+        a.tip2.style.strokeDashoffset = '20';
+        // Force reflow then restore transitions
+        a.g.offsetHeight;
+        a.g.style.transition = 'opacity 0.25s ease';
+        a.line.style.transition = 'stroke-dashoffset 0.6s ease 0.15s';
+        a.tip1.style.transition = 'stroke-dashoffset 0.15s ease 0.55s';
+        a.tip2.style.transition = 'stroke-dashoffset 0.15s ease 0.55s';
+      } else {
+        a.g.style.opacity = '0';
+        a.line.style.strokeDashoffset = a._len || 1000;
+        a.tip1.style.strokeDashoffset = '20';
+        a.tip2.style.strokeDashoffset = '20';
+      }
+    }
+
+    let activeDesc = null;
+    let hideTimeout = null;
+    const annotations = document.querySelector('.dock-annotations');
+
+    document.querySelectorAll('.dock-item[data-desc]').forEach(icon => {
+      const descId = icon.dataset.desc;
+      const desc = document.getElementById(descId);
+
+      icon.addEventListener('mouseenter', () => {
+        if (hideTimeout) { clearTimeout(hideTimeout); hideTimeout = null; }
+
+        if (activeDesc && activeDesc !== descId) {
+          document.getElementById(activeDesc).classList.remove('visible');
+          hideArrow(activeDesc, true);
+        }
+
+        activeDesc = descId;
+        desc.classList.add('visible');
+        annotations.classList.add('faded');
+        requestAnimationFrame(() => {
+          requestAnimationFrame(() => {
+            updateArrow(descId, desc, icon);
+            showArrow(descId);
+          });
+        });
+      });
+
+      icon.addEventListener('mouseleave', () => {
+        const currentId = descId;
+        hideTimeout = setTimeout(() => {
+          if (activeDesc === currentId) {
+            desc.classList.remove('visible');
+            hideArrow(currentId);
+            activeDesc = null;
+            annotations.classList.remove('faded');
+          }
+        }, 100);
+      });
+    });
+  </script>
+
+</body>
+</html>
